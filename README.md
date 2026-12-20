@@ -87,7 +87,7 @@ The GeForce NOW desktop client (`GeForceNOW.exe`) is recognized as a cloud gamin
 In `%APPDATA%\Blinder\`:
 
 - `settings.json`: settings.
-- `state.json`: the normal brightness of monitors *while they are dimmed*. If Blinder were closed abruptly, that brightness is restored on the next start. It is deleted only when everything has been restored.
+- `state.json`: the normal brightness of monitors *while they are dimmed*. If Blinder were closed abruptly, that brightness is restored on the next start. The same happens if you unplug a monitor while it is dimmed: its value is kept (even if you restart Blinder in the meantime) and restored when the monitor is plugged back in, whether Blinder is running or starts afterwards. Each entry is deleted only once its monitor has been restored, and the file disappears when none are left. Monitors are told apart by their device path, so one plugged back into a different port may not be recognised and its entry is left unused.
 - `blinder.log`: activity and error log. It includes startup, fullscreen, and every foreground window change that is analyzed (process name, class and window position). When it exceeds 256 KB it is deleted and started again. It is not sent anywhere, but review it before sharing it.
 
 ## Limitations and common problems
@@ -116,7 +116,7 @@ OverlayForm.cs        dark overlay window
 HardwareBrightness.cs physical brightness (DDC/CI and WMI) on its own thread
 MonitorEnumerator.cs  monitor detection
 BlinderSettings.cs    persistent settings
-StateStore.cs         recovery after an abrupt shutdown
+StateStore.cs         recovery after an abrupt shutdown or an unplugged monitor
 HotkeyWindow.cs       global hotkeys Ctrl+Alt+B and Ctrl+Alt+G
 AutoStart.cs          start with Windows
 AppPaths.cs           data folder and log (blinder.log)

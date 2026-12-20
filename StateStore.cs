@@ -4,8 +4,9 @@ namespace Blinder;
 
 /// <summary>
 /// Saves, per monitor, the "normal" brightness while that monitor is dimmed by hardware.
-/// If Blinder is closed abruptly, the next startup restores that brightness
-/// instead of taking the already-dimmed value as the original.
+/// If Blinder is closed abruptly, or the monitor is unplugged while dimmed, the entry is kept
+/// (also across restarts) and restored as soon as the monitor is available again,
+/// instead of taking the already-dimmed value as the original. An entry is deleted only once it has been restored.
 /// </summary>
 internal static class StateStore
 {
@@ -38,22 +39,6 @@ internal static class StateStore
             var data = Read();
             if (data.Remove(key))
                 Write(data);
-        }
-    }
-
-    /// <summary>Removes entries for monitors that are no longer connected.</summary>
-    public static void Prune(IEnumerable<string> keysToKeep)
-    {
-        lock (Gate)
-        {
-            var data = Read();
-            var keep = new HashSet<string>(keysToKeep);
-            var stale = data.Keys.Where(k => !keep.Contains(k)).ToList();
-            if (stale.Count == 0)
-                return;
-            foreach (var key in stale)
-                data.Remove(key);
-            Write(data);
         }
     }
 

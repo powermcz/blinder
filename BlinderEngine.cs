@@ -241,8 +241,9 @@ internal sealed class BlinderEngine : IDisposable
         ShutdownSlots();
         _fullscreen.Reset();
 
+        // Entries for disconnected monitors are kept on purpose: if one was unplugged while dimmed, its brightness
+        // could not be restored (it no longer responds) and its normal value is needed when it is plugged back in.
         var saved = StateStore.LoadAll();
-        StateStore.Prune(monitors.Select(m => m.Key));
 
         foreach (var info in monitors)
         {

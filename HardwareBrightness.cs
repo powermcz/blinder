@@ -329,11 +329,18 @@ internal sealed class HardwareBrightness
 
         _status = "brightness via " + backend.Name;
 
-        // Recovery after an abrupt shutdown in the previous session.
+        // Recovery after an abrupt shutdown, or after plugging back in a monitor that was unplugged while dimmed.
+        // Until the restore succeeds the monitor counts as dimmed: its current (low) brightness is never taken
+        // as the normal one, the saved value is not overwritten, and the restore is retried
+        // (when the monitor is reactivated or on exit).
         if (_recoverTo is int recover)
         {
-            if (backend.TrySet(recover))
-                StateStore.Remove(_key);
+            _base = recover;
+            _dimmed = true;
+            RestoreIfDimmed();
+            AppPaths.Log(_dimmed
+                ? $"Could not restore brightness to {recover}; will retry ({_key})"
+                : $"Brightness restored to {recover} ({_key})");
         }
     }
 
@@ -349,15 +356,19 @@ internal sealed class HardwareBrightness
             return;
         }
 
-        if (!_dimmed)
+        if (!_dimmed || _max <= _min)
         {
             // The current brightness is read right before dimming, so whatever the user has adjusted is respected.
+            // If the monitor already counts as dimmed (pending recovery), its normal brightness is _base and only the limits are missing.
             if (!backend.TryGet(out int current, out int min, out int max))
                 return;
-            _base = current;
             _min = min;
             _max = max;
-            StateStore.Set(_key, _base);
+            if (!_dimmed)
+            {
+                _base = current;
+                StateStore.Set(_key, _base);
+            }
         }
 
         double fraction = Math.Clamp(percent, 0, 100) / 100.0;
