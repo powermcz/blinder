@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Debe corresponder al SDK instalado: net9.0-windows con el SDK 9, net8.0-windows con el SDK 8. -->
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Blinder</AssemblyName>
+    <RootNamespace>Blinder</RootNamespace>
+    <Product>Blinder</Product>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>Assets\blinder.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Brillo del panel integrado de portátiles (WMI) -->
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>
