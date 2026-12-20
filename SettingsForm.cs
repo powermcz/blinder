@@ -3,7 +3,7 @@ using WinTimer = System.Windows.Forms.Timer;
 
 namespace Blinder;
 
-/// <summary>Ventana de ajustes. Los cambios se aplican en vivo y se guardan automáticamente.</summary>
+/// <summary>Settings window. Changes are applied live and saved automatically.</summary>
 internal sealed class SettingsForm : Form
 {
     private readonly BlinderSettings _settings;
@@ -37,7 +37,7 @@ internal sealed class SettingsForm : Form
         _engine = engine;
         _changed = changed;
 
-        Text = "Blinder — Ajustes";
+        Text = "Blinder — Settings";
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -68,25 +68,25 @@ internal sealed class SettingsForm : Form
         };
     }
 
-    // -------------------------------------------------------------- tema
+    // -------------------------------------------------------------- theme
 
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        ThemeHelper.Apply(this);   // barra de título oscura: necesita que exista la ventana
+        ThemeHelper.Apply(this);   // dark title bar: needs the window to exist
     }
 
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        ThemeHelper.Apply(this);   // los controles hijos ya tienen manejador
+        ThemeHelper.Apply(this);   // the child controls now have handles
     }
 
     protected override void WndProc(ref Message m)
     {
         base.WndProc(ref m);
 
-        // Windows avisa con WM_SETTINGCHANGE("ImmersiveColorSet") cuando se cambia entre tema claro y oscuro.
+        // Windows sends WM_SETTINGCHANGE("ImmersiveColorSet") when switching between light and dark theme.
         if (m.Msg == NativeMethods.WM_SETTINGCHANGE && m.LParam != IntPtr.Zero)
         {
             string? area = null;
@@ -96,7 +96,7 @@ internal sealed class SettingsForm : Form
             }
             catch
             {
-                // lParam no era una cadena
+                // lParam was not a string
             }
 
             if (area == "ImmersiveColorSet")
@@ -104,7 +104,7 @@ internal sealed class SettingsForm : Form
         }
     }
 
-    // ------------------------------------------------------------ interfaz
+    // ------------------------------------------------------------ interface
 
     private void BuildUi()
     {
@@ -121,53 +121,53 @@ internal sealed class SettingsForm : Form
         _root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         Controls.Add(_root);
 
-        _chkEnabled = MakeCheck("Atenuar los monitores inactivos según el ratón   (atajo global: Ctrl+Alt+B)");
+        _chkEnabled = MakeCheck("Dim inactive monitors based on the mouse   (global hotkey: Ctrl+Alt+B)");
         _chkEnabled.Font = new Font(Font, FontStyle.Bold);
         AddFull(_chkEnabled);
 
-        _chkOverlay = MakeCheck("Capa oscura sobre los monitores inactivos");
+        _chkOverlay = MakeCheck("Dark overlay on inactive monitors");
         AddFull(_chkOverlay);
         _tbOverlay = MakeSlider(0, 95, 5, 5, 1);
         _lblOverlay = MakeValueLabel();
-        AddSlider("Oscuridad de la capa", _tbOverlay, _lblOverlay);
+        AddSlider("Overlay darkness", _tbOverlay, _lblOverlay);
 
-        _chkHardware = MakeCheck("Bajar el brillo del propio monitor (DDC/CI o panel del portátil)");
+        _chkHardware = MakeCheck("Lower the monitor's own brightness (DDC/CI or laptop panel)");
         _chkHardware.Margin = new Padding(3, 12, 3, 3);
         AddFull(_chkHardware);
         _tbHardware = MakeSlider(0, 100, 10, 10, 1);
         _lblHardware = MakeValueLabel();
-        AddSlider("Brillo de monitores inactivos", _tbHardware, _lblHardware);
+        AddSlider("Inactive monitor brightness", _tbHardware, _lblHardware);
 
         _tbFade = MakeSlider(0, 1000, 100, 100, 10);
         _lblFade = MakeValueLabel();
-        AddSlider("Duración del fundido", _tbFade, _lblFade);
+        AddSlider("Fade duration", _tbFade, _lblFade);
 
         _tbDelay = MakeSlider(0, 1000, 100, 100, 10);
         _lblDelay = MakeValueLabel();
-        AddSlider("Retardo al cambiar de monitor", _tbDelay, _lblDelay);
+        AddSlider("Delay before switching monitors", _tbDelay, _lblDelay);
 
-        _chkFullscreen = MakeCheck("Atenuar las demás pantallas cuando un juego o vídeo pase a pantalla completa   (atajo global: Ctrl+Alt+G)");
+        _chkFullscreen = MakeCheck("Dim the other screens when a game or video goes fullscreen   (global hotkey: Ctrl+Alt+G)");
         _chkFullscreen.Margin = new Padding(3, 12, 3, 3);
         AddFull(_chkFullscreen);
 
         var lblFullscreenHint = new Label
         {
-            Text = "Es independiente de la opción de arriba: puedes dejar todos los monitores iluminados y que solo se atenúen " +
-                   "cuando empiece un juego o vídeo a pantalla completa. El monitor de la aplicación se mantiene brillante aunque el " +
-                   "ratón esté en otro; al hacer clic en otra ventana o al salir de la pantalla completa, todo vuelve a como estaba.",
+            Text = "This is independent of the option above: you can leave all monitors lit and have them dim only " +
+                   "when a game or video goes fullscreen. The application's monitor stays bright even if the " +
+                   "mouse is on another one; when you click another window or leave fullscreen, everything goes back to how it was.",
             AutoSize = true,
             MaximumSize = new Size(560, 0),
             Margin = new Padding(24, 0, 3, 3)
         };
         AddFull(lblFullscreenHint);
 
-        _chkAutoStart = MakeCheck("Iniciar con Windows");
+        _chkAutoStart = MakeCheck("Start with Windows");
         _chkAutoStart.Margin = new Padding(3, 12, 3, 3);
         AddFull(_chkAutoStart);
 
         var lblMonitors = new Label
         {
-            Text = "Monitores detectados (● = activo, el que tiene el ratón o la pantalla completa)",
+            Text = "Detected monitors (● = active: the one with the mouse or the fullscreen app)",
             AutoSize = true,
             Margin = new Padding(3, 12, 3, 3)
         };
@@ -186,7 +186,7 @@ internal sealed class SettingsForm : Form
 
         var btnClose = new Button
         {
-            Text = "Cerrar",
+            Text = "Close",
             AutoSize = true,
             Anchor = AnchorStyles.Right,
             Margin = new Padding(3, 12, 3, 3)
@@ -261,9 +261,9 @@ internal sealed class SettingsForm : Form
         _row++;
     }
 
-    // ------------------------------------------------------------- lógica
+    // ------------------------------------------------------------- logic
 
-    /// <summary>Vuelca los ajustes actuales en los controles (sin disparar cambios).</summary>
+    /// <summary>Copies the current settings into the controls (without triggering changes).</summary>
     public void SyncFromSettings()
     {
         _loading = true;
@@ -302,7 +302,7 @@ internal sealed class SettingsForm : Form
 
         UpdateLabels();
 
-        // Agrupa los cambios mientras se arrastra un deslizador.
+        // Coalesces changes while a slider is being dragged.
         _debounce.Stop();
         _debounce.Start();
     }
@@ -310,7 +310,7 @@ internal sealed class SettingsForm : Form
     private void UpdateLabels()
     {
         _lblOverlay.Text = $"{_tbOverlay.Value} %";
-        _lblHardware.Text = $"{_tbHardware.Value} % del normal";
+        _lblHardware.Text = $"{_tbHardware.Value} % of normal";
         _lblFade.Text = $"{_tbFade.Value} ms";
         _lblDelay.Text = $"{_tbDelay.Value} ms";
         _tbOverlay.Enabled = _chkOverlay.Checked;

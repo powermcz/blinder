@@ -3,7 +3,7 @@ using System.Drawing.Imaging;
 
 namespace Blinder;
 
-/// <summary>Genera en tiempo de ejecución los iconos de la bandeja (activo / en pausa).</summary>
+/// <summary>Generates the tray icons (active / paused) at runtime.</summary>
 internal static class TrayIcons
 {
     public static Icon Create(bool active)

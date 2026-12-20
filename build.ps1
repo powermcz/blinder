@@ -1,10 +1,10 @@
 ﻿<#
 .SYNOPSIS
-  Compila Blinder y lo publica en .\dist\Blinder.exe
+  Builds Blinder and publishes it to .\dist\Blinder.exe
 
 .EXAMPLE
-  .\build.ps1          # compila
-  .\build.ps1 -Run     # compila y lanza Blinder
+  .\build.ps1          # build
+  .\build.ps1 -Run     # build and launch Blinder
 #>
 param(
     [ValidateSet('Release', 'Debug')]
@@ -16,33 +16,33 @@ $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
-    Write-Host "No se encontro 'dotnet'. Instala el SDK de .NET, por ejemplo:" -ForegroundColor Red
+    Write-Host "'dotnet' was not found. Install the .NET SDK, for example:" -ForegroundColor Red
     Write-Host "  winget install Microsoft.DotNet.SDK.9"
     exit 1
 }
 
-# El framework de destino sale del propio proyecto (no se pasa por linea de comandos).
+# The target framework comes from the project itself (it is not passed on the command line).
 [xml]$proj = Get-Content -LiteralPath .\Blinder.csproj
 $tfm = @($proj.Project.PropertyGroup.TargetFramework | Where-Object { $_ })[0]
 $tfmMajor = [int](($tfm -replace '^net(\d+)\..*$', '$1'))
 $sdkVersion = (& dotnet --version).Trim()
 $sdkMajor = [int]($sdkVersion.Split('.')[0])
-Write-Host "SDK $sdkVersion  ->  destino $tfm"
+Write-Host "SDK $sdkVersion  ->  target $tfm"
 if ($sdkMajor -lt $tfmMajor) {
-    Write-Host "El proyecto apunta a $tfm pero el SDK instalado es el $sdkVersion." -ForegroundColor Red
-    Write-Host "Cambia TargetFramework en Blinder.csproj o instala el SDK $tfmMajor."
+    Write-Host "The project targets $tfm but the installed SDK is $sdkVersion." -ForegroundColor Red
+    Write-Host "Change TargetFramework in Blinder.csproj or install SDK $tfmMajor."
     exit 1
 }
 
 if (Get-Process -Name Blinder -ErrorAction SilentlyContinue) {
-    Write-Host "Blinder se esta ejecutando. Cierralo desde el icono de la bandeja (Salir) y vuelve a lanzar este script." -ForegroundColor Yellow
+    Write-Host "Blinder is running. Close it from the tray icon (Exit) and run this script again." -ForegroundColor Yellow
     exit 1
 }
 
-# Si obj contiene una restauracion hecha para otro framework (p. ej. por el editor), se descarta.
+# If obj holds a restore made for another framework (e.g. by the editor), discard it.
 $assets = Join-Path $PSScriptRoot 'obj\project.assets.json'
 if ((Test-Path -LiteralPath $assets) -and -not (Select-String -LiteralPath $assets -SimpleMatch $tfm -Quiet)) {
-    Write-Host "Eliminando una restauracion anterior hecha para otro framework (obj)..." -ForegroundColor Yellow
+    Write-Host "Removing a previous restore made for another framework (obj)..." -ForegroundColor Yellow
     Remove-Item -LiteralPath (Join-Path $PSScriptRoot 'obj') -Recurse -Force
 }
 
@@ -50,7 +50,7 @@ dotnet publish .\Blinder.csproj -c $Configuration -r win-x64 --self-contained fa
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host ""
-Write-Host "Listo: $PSScriptRoot\dist\Blinder.exe" -ForegroundColor Green
+Write-Host "Done: $PSScriptRoot\dist\Blinder.exe" -ForegroundColor Green
 
 if ($Run) {
     Start-Process -FilePath "$PSScriptRoot\dist\Blinder.exe"

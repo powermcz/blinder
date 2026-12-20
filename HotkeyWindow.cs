@@ -1,6 +1,6 @@
 namespace Blinder;
 
-/// <summary>Ventana oculta que recibe un atajo de teclado global. Cada atajo usa su propia instancia.</summary>
+/// <summary>Hidden window that receives a global hotkey. Each hotkey uses its own instance.</summary>
 internal sealed class HotkeyWindow : NativeWindow, IDisposable
 {
     private readonly int _id;
@@ -13,7 +13,7 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
         Registered = NativeMethods.RegisterHotKey(Handle, _id, modifiers | NativeMethods.MOD_NOREPEAT, virtualKey);
     }
 
-    /// <summary>false si otra aplicación ya tenía registrado ese atajo.</summary>
+    /// <summary>false if another application had already registered this hotkey.</summary>
     public bool Registered { get; }
 
     public event Action? Pressed;

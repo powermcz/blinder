@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- Debe corresponder al SDK instalado: net9.0-windows con el SDK 9, net8.0-windows con el SDK 8. -->
+    <!-- Must match the installed SDK: net9.0-windows with SDK 9, net8.0-windows with SDK 8. -->
     <TargetFramework>net9.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
@@ -16,7 +16,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Brillo del panel integrado de portátiles (WMI) -->
+    <!-- Brightness of laptop built-in panels (WMI) -->
     <PackageReference Include="System.Management" Version="8.0.0" />
   </ItemGroup>
 

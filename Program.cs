@@ -5,7 +5,7 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
-        // Una sola instancia por sesión de usuario.
+        // Only one instance per user session.
         using var mutex = new Mutex(true, @"Local\Blinder.SingleInstance", out bool isFirstInstance);
         if (!isFirstInstance)
             return;

@@ -2,12 +2,12 @@ using System.Runtime.InteropServices;
 
 namespace Blinder;
 
-/// <summary>Datos de un monitor conectado.</summary>
-/// <param name="Handle">HMONITOR (válido hasta el siguiente cambio de configuración).</param>
-/// <param name="Bounds">Rectángulo en píxeles físicos dentro del escritorio virtual.</param>
-/// <param name="DeviceName">Nombre del adaptador, p. ej. \\.\DISPLAY1.</param>
-/// <param name="Key">Identificador estable del monitor (ruta de interfaz de dispositivo).</param>
-/// <param name="WmiPrefix">Prefijo para casar con las instancias WMI de brillo (paneles integrados).</param>
+/// <summary>Data about a connected monitor.</summary>
+/// <param name="Handle">HMONITOR (valid until the next configuration change).</param>
+/// <param name="Bounds">Rectangle in physical pixels within the virtual desktop.</param>
+/// <param name="DeviceName">Adapter name, e.g. \\.\DISPLAY1.</param>
+/// <param name="Key">Stable monitor identifier (device interface path).</param>
+/// <param name="WmiPrefix">Prefix used to match the WMI brightness instances (built-in panels).</param>
 internal sealed record MonitorDescriptor(
     IntPtr Handle,
     Rectangle Bounds,
@@ -50,8 +50,8 @@ internal static class MonitorEnumerator
     }
 
     /// <summary>
-    /// Busca el monitor físico conectado al adaptador y devuelve su clave estable,
-    /// el prefijo WMI correspondiente y un nombre legible.
+    /// Finds the physical monitor connected to the adapter and returns its stable key,
+    /// the matching WMI prefix and a readable name.
     /// </summary>
     private static (string Key, string? WmiPrefix, string Name) ResolveHardware(string adapterName)
     {
@@ -82,9 +82,9 @@ internal static class MonitorEnumerator
     }
 
     /// <summary>
-    /// Convierte "\\?\DISPLAY#BOE0A1B#4&amp;2d3e0f1c&amp;0&amp;UID8388688#{guid}"
-    /// en "DISPLAY\BOE0A1B\4&amp;2d3e0f1c&amp;0&amp;UID8388688", que es el comienzo de
-    /// InstanceName en las clases WMI WmiMonitorBrightness*.
+    /// Converts "\\?\DISPLAY#BOE0A1B#4&amp;2d3e0f1c&amp;0&amp;UID8388688#{guid}"
+    /// into "DISPLAY\BOE0A1B\4&amp;2d3e0f1c&amp;0&amp;UID8388688", which is the start of
+    /// InstanceName in the WmiMonitorBrightness* WMI classes.
     /// </summary>
     private static string? ToWmiPrefix(string? interfacePath)
     {

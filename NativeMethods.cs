@@ -2,17 +2,17 @@ using System.Runtime.InteropServices;
 
 namespace Blinder;
 
-/// <summary>Declaraciones P/Invoke de Win32 usadas por Blinder.</summary>
+/// <summary>Win32 P/Invoke declarations used by Blinder.</summary>
 internal static class NativeMethods
 {
-    // ---- Estilos de ventana ------------------------------------------------
+    // ---- Window styles -----------------------------------------------------
     public const int WS_EX_TOPMOST = 0x00000008;
     public const int WS_EX_TRANSPARENT = 0x00000020;
     public const int WS_EX_TOOLWINDOW = 0x00000080;
     public const int WS_EX_LAYERED = 0x00080000;
     public const int WS_EX_NOACTIVATE = 0x08000000;
 
-    // ---- Mensajes ----------------------------------------------------------
+    // ---- Messages ----------------------------------------------------------
     public const int WM_MOUSEACTIVATE = 0x0021;
     public const int WM_NCHITTEST = 0x0084;
     public const int WM_DPICHANGED = 0x02E0;
@@ -20,20 +20,20 @@ internal static class NativeMethods
     public const int HTTRANSPARENT = -1;
     public const int MA_NOACTIVATE = 3;
 
-    // ---- SetWindowPos / capas ---------------------------------------------
+    // ---- SetWindowPos / layered windows -----------------------------------
     public static readonly IntPtr HWND_TOPMOST = new(-1);
     public const uint SWP_NOSIZE = 0x0001;
     public const uint SWP_NOMOVE = 0x0002;
     public const uint SWP_NOACTIVATE = 0x0010;
     public const uint LWA_ALPHA = 0x00000002;
 
-    // ---- Monitores ---------------------------------------------------------
+    // ---- Monitors ----------------------------------------------------------
     public const uint MONITOR_DEFAULTTONEAREST = 2;
     public const uint MONITORINFOF_PRIMARY = 1;
     public const uint EDD_GET_DEVICE_INTERFACE_NAME = 1;
     public const int DISPLAY_DEVICE_ACTIVE = 1;
 
-    // ---- Atajo global ------------------------------------------------------
+    // ---- Global hotkey -----------------------------------------------------
     public const uint MOD_ALT = 0x0001;
     public const uint MOD_CONTROL = 0x0002;
     public const uint MOD_NOREPEAT = 0x4000;
@@ -137,7 +137,7 @@ internal static class NativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool DestroyIcon(IntPtr hIcon);
 
-    // ---- dxva2 (DDC/CI, API de configuración de monitores) -----------------
+    // ---- dxva2 (DDC/CI, Monitor Configuration API) -------------------------
     [DllImport("dxva2.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool GetNumberOfPhysicalMonitorsFromHMONITOR(IntPtr hMonitor, out uint pdwNumberOfPhysicalMonitors);
@@ -158,7 +158,7 @@ internal static class NativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool SetMonitorBrightness(IntPtr hMonitor, uint dwNewBrightness);
 
-    // ---- Detección de pantalla completa y tema --------------------------------
+    // ---- Fullscreen detection and theme ----------------------------------------
     public const int GWL_STYLE = -16;
     public const int WS_CAPTION = 0x00C00000;
     public const int WM_SETTINGCHANGE = 0x001A;

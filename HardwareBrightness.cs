@@ -2,7 +2,7 @@ using System.Management;
 
 namespace Blinder;
 
-/// <summary>Forma concreta de leer/escribir el brillo físico de un monitor.</summary>
+/// <summary>A concrete way to read/write a monitor's physical brightness.</summary>
 internal interface IBrightnessBackend : IDisposable
 {
     string Name { get; }
@@ -10,7 +10,7 @@ internal interface IBrightnessBackend : IDisposable
     bool TrySet(int value);
 }
 
-/// <summary>Monitores externos: DDC/CI mediante la API de configuración de monitores (dxva2).</summary>
+/// <summary>External monitors: DDC/CI through the Monitor Configuration API (dxva2).</summary>
 internal sealed class DdcBackend : IBrightnessBackend
 {
     private readonly NativeMethods.PHYSICAL_MONITOR[] _monitors;
@@ -44,7 +44,7 @@ internal sealed class DdcBackend : IBrightnessBackend
         }
         catch (Exception ex)
         {
-            AppPaths.Log("DDC/CI no disponible: " + ex.Message);
+            AppPaths.Log("DDC/CI not available: " + ex.Message);
             return null;
         }
     }
@@ -87,12 +87,12 @@ internal sealed class DdcBackend : IBrightnessBackend
         }
         catch
         {
-            // Nada que hacer si falla al liberar.
+            // Nothing to do if releasing fails.
         }
     }
 }
 
-/// <summary>Panel integrado de portátiles: clases WMI WmiMonitorBrightness / WmiMonitorBrightnessMethods.</summary>
+/// <summary>Laptop built-in panel: WMI classes WmiMonitorBrightness / WmiMonitorBrightnessMethods.</summary>
 internal sealed class WmiBackend : IBrightnessBackend
 {
     private readonly string _prefix;
@@ -102,7 +102,7 @@ internal sealed class WmiBackend : IBrightnessBackend
         _prefix = prefix;
     }
 
-    public string Name => "WMI (panel integrado)";
+    public string Name => "WMI (built-in panel)";
 
     public static WmiBackend? TryCreate(string? prefix)
     {
@@ -141,7 +141,7 @@ internal sealed class WmiBackend : IBrightnessBackend
         }
         catch (Exception ex)
         {
-            AppPaths.Log("WMI (lectura de brillo): " + ex.Message);
+            AppPaths.Log("WMI (reading brightness): " + ex.Message);
         }
         return false;
     }
@@ -166,7 +166,7 @@ internal sealed class WmiBackend : IBrightnessBackend
         }
         catch (Exception ex)
         {
-            AppPaths.Log("WMI (escritura de brillo): " + ex.Message);
+            AppPaths.Log("WMI (writing brightness): " + ex.Message);
         }
         return false;
     }
@@ -177,9 +177,9 @@ internal sealed class WmiBackend : IBrightnessBackend
 }
 
 /// <summary>
-/// Controla el brillo físico de UN monitor desde un hilo propio, porque DDC/CI y WMI son lentos
-/// (decenas o cientos de milisegundos) y no deben bloquear la interfaz ni el seguimiento del ratón.
-/// Las órdenes se agrupan: solo cuenta la última pendiente.
+/// Controls the physical brightness of ONE monitor from its own thread, because DDC/CI and WMI are slow
+/// (tens or hundreds of milliseconds) and must not block the UI or the mouse tracking.
+/// Commands are coalesced: only the last pending one counts.
 /// </summary>
 internal sealed class HardwareBrightness
 {
@@ -195,17 +195,17 @@ internal sealed class HardwareBrightness
 
     private (bool Dim, int Percent)? _pending;
     private bool _stop;
-    private volatile string _status = "Comprobando brillo…";
+    private volatile string _status = "Checking brightness…";
 
-    // Solo se tocan desde el hilo de trabajo.
+    // Only touched from the worker thread.
     private IBrightnessBackend? _backend;
     private bool _dimmed;
     private int _base;
     private int _min;
     private int _max;
 
-    /// <param name="key">Clave estable del monitor (para state.json).</param>
-    /// <param name="recoverTo">Brillo a restaurar al arrancar si la sesión anterior terminó con el monitor atenuado.</param>
+    /// <param name="key">Stable monitor key (for state.json).</param>
+    /// <param name="recoverTo">Brightness to restore at startup if the previous session ended with the monitor dimmed.</param>
     public HardwareBrightness(string key, IntPtr hMonitor, string? wmiPrefix, int? recoverTo)
     {
         _key = key;
@@ -221,10 +221,10 @@ internal sealed class HardwareBrightness
         _thread.Start();
     }
 
-    /// <summary>Texto descriptivo del método de control de brillo detectado.</summary>
+    /// <summary>Descriptive text of the detected brightness control method.</summary>
     public string Status => _status;
 
-    /// <summary>Pide atenuar (dim = true, a <paramref name="percent"/> % del brillo normal) o restaurar.</summary>
+    /// <summary>Requests dimming (dim = true, to <paramref name="percent"/> % of normal brightness) or restoring.</summary>
     public void Request(bool dim, int percent)
     {
         lock (_gate)
@@ -236,7 +236,7 @@ internal sealed class HardwareBrightness
         _signal.Set();
     }
 
-    /// <summary>Restaura el brillo y termina el hilo (no bloquea; usar <see cref="WaitShutdown"/>).</summary>
+    /// <summary>Restores brightness and ends the thread (does not block; use <see cref="WaitShutdown"/>).</summary>
     public void BeginShutdown()
     {
         lock (_gate)
@@ -249,7 +249,7 @@ internal sealed class HardwareBrightness
 
     public bool WaitShutdown(int timeoutMs) => _done.Wait(timeoutMs);
 
-    // ---------------------------------------------------------------- hilo
+    // ---------------------------------------------------------------- thread
 
     private void Run()
     {
@@ -283,14 +283,14 @@ internal sealed class HardwareBrightness
                     }
                     catch (Exception ex)
                     {
-                        AppPaths.Log("Error al cambiar el brillo: " + ex.Message);
+                        AppPaths.Log("Error changing brightness: " + ex.Message);
                     }
                 }
             }
         }
         catch (Exception ex)
         {
-            AppPaths.Log("Hilo de brillo: " + ex);
+            AppPaths.Log("Brightness thread: " + ex);
         }
         finally
         {
@@ -300,7 +300,7 @@ internal sealed class HardwareBrightness
             }
             catch (Exception ex)
             {
-                AppPaths.Log("No se pudo restaurar el brillo: " + ex.Message);
+                AppPaths.Log("Could not restore brightness: " + ex.Message);
             }
 
             try
@@ -309,7 +309,7 @@ internal sealed class HardwareBrightness
             }
             catch
             {
-                // ignorado
+                // ignored
             }
             _done.Set();
         }
@@ -323,13 +323,13 @@ internal sealed class HardwareBrightness
 
         if (backend == null)
         {
-            _status = "sin control de brillo (solo capa oscura)";
+            _status = "no brightness control (overlay only)";
             return;
         }
 
-        _status = "brillo por " + backend.Name;
+        _status = "brightness via " + backend.Name;
 
-        // Recuperación tras un cierre abrupto en la sesión anterior.
+        // Recovery after an abrupt shutdown in the previous session.
         if (_recoverTo is int recover)
         {
             if (backend.TrySet(recover))
@@ -351,7 +351,7 @@ internal sealed class HardwareBrightness
 
         if (!_dimmed)
         {
-            // Justo antes de atenuar se lee el brillo actual: así se respeta lo que el usuario haya ajustado.
+            // The current brightness is read right before dimming, so whatever the user has adjusted is respected.
             if (!backend.TryGet(out int current, out int min, out int max))
                 return;
             _base = current;

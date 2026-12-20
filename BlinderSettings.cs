@@ -2,33 +2,33 @@ using System.Text.Json;
 
 namespace Blinder;
 
-/// <summary>Ajustes del usuario, guardados en %APPDATA%\Blinder\settings.json.</summary>
+/// <summary>User settings, saved in %APPDATA%\Blinder\settings.json.</summary>
 internal sealed class BlinderSettings
 {
-    /// <summary>Seguimiento del ratón. Si es false, solo se atenúa por pantalla completa (ver DimOnFullscreen).</summary>
+    /// <summary>Mouse tracking. If false, only fullscreen dimming applies (see DimOnFullscreen).</summary>
     public bool Enabled { get; set; } = true;
 
-    /// <summary>Colocar una capa negra translúcida sobre los monitores inactivos.</summary>
+    /// <summary>Put a translucent black overlay over the inactive monitors.</summary>
     public bool UseOverlay { get; set; } = true;
 
-    /// <summary>Bajar el brillo físico (DDC/CI o panel del portátil) de los monitores inactivos.</summary>
+    /// <summary>Lower the physical brightness (DDC/CI or laptop panel) of the inactive monitors.</summary>
     public bool UseHardwareBrightness { get; set; } = true;
 
-    /// <summary>Opacidad de la capa negra, 0-95 %.</summary>
+    /// <summary>Opacity of the black overlay, 0-95 %.</summary>
     public int OverlayDarkness { get; set; } = 60;
 
-    /// <summary>Brillo de los monitores inactivos como % de su brillo normal, 0-100 %.</summary>
+    /// <summary>Brightness of the inactive monitors as a % of their normal brightness, 0-100 %.</summary>
     public int HardwareBrightnessPercent { get; set; } = 30;
 
-    /// <summary>Duración del fundido de la capa, en milisegundos.</summary>
+    /// <summary>Duration of the overlay fade, in milliseconds.</summary>
     public int FadeMs { get; set; } = 200;
 
-    /// <summary>Tiempo que el ratón debe permanecer en otro monitor antes de cambiar el activo.</summary>
+    /// <summary>How long the mouse must stay on another monitor before the active one changes.</summary>
     public int SwitchDelayMs { get; set; } = 100;
 
     /// <summary>
-    /// Si una aplicación (juego, vídeo) está a pantalla completa, su monitor se mantiene brillante
-    /// y los demás se atenúan, esté donde esté el ratón.
+    /// If an application (game, video) is fullscreen, its monitor stays bright
+    /// and the others are dimmed, wherever the mouse is.
     /// </summary>
     public bool DimOnFullscreen { get; set; } = true;
 
@@ -60,7 +60,7 @@ internal sealed class BlinderSettings
         }
         catch (Exception ex)
         {
-            AppPaths.Log("No se pudieron leer los ajustes: " + ex.Message);
+            AppPaths.Log("Could not read settings: " + ex.Message);
         }
         return new BlinderSettings();
     }
@@ -74,7 +74,7 @@ internal sealed class BlinderSettings
         }
         catch (Exception ex)
         {
-            AppPaths.Log("No se pudieron guardar los ajustes: " + ex.Message);
+            AppPaths.Log("Could not save settings: " + ex.Message);
         }
     }
 }

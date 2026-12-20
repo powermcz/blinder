@@ -1,6 +1,6 @@
 namespace Blinder;
 
-/// <summary>Rutas de datos de la aplicación y registro de errores mínimo.</summary>
+/// <summary>Application data paths and a minimal error log.</summary>
 internal static class AppPaths
 {
     public static string DataDir
@@ -24,7 +24,7 @@ internal static class AppPaths
         }
         catch
         {
-            // El registro nunca debe romper la aplicación.
+            // Logging must never break the application.
         }
     }
 }

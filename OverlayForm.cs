@@ -4,15 +4,15 @@ using WinTimer = System.Windows.Forms.Timer;
 namespace Blinder;
 
 /// <summary>
-/// Ventana negra sin bordes que cubre un monitor entero. Es translúcida (alfa variable),
-/// siempre encima y "transparente" al ratón y al foco: los clics y el teclado atraviesan
-/// la capa como si no existiera.
+/// Borderless black window that covers an entire monitor. It is translucent (variable alpha),
+/// always on top and "transparent" to the mouse and to focus: clicks and keystrokes go through
+/// the overlay as if it did not exist.
 /// </summary>
 internal sealed class OverlayForm : Form
 {
     private readonly WinTimer _anim = new() { Interval = 15 };
     private readonly Stopwatch _clock = new();
-    private int _current;   // alfa actual 0-255
+    private int _current;   // current alpha 0-255
     private int _from;
     private int _to;
     private int _duration;
@@ -55,7 +55,7 @@ internal sealed class OverlayForm : Form
         switch (m.Msg)
         {
             case NativeMethods.WM_DPICHANGED:
-                // No dejar que WinForms reescale la ventana: el tamaño lo fijamos nosotros en píxeles físicos.
+                // Don't let WinForms rescale the window: we set its size in physical pixels ourselves.
                 return;
             case NativeMethods.WM_NCHITTEST:
                 m.Result = (IntPtr)NativeMethods.HTTRANSPARENT;
@@ -68,8 +68,8 @@ internal sealed class OverlayForm : Form
     }
 
     /// <summary>
-    /// Lleva la capa hacia el alfa indicado (0 = invisible, 255 = negro opaco),
-    /// cubriendo exactamente <paramref name="bounds"/>.
+    /// Moves the overlay toward the given alpha (0 = invisible, 255 = opaque black),
+    /// covering exactly <paramref name="bounds"/>.
     /// </summary>
     public void SetTarget(Rectangle bounds, int alpha, int durationMs)
     {
@@ -106,7 +106,7 @@ internal sealed class OverlayForm : Form
         _anim.Start();
     }
 
-    /// <summary>Vuelve a poner la capa por encima (p. ej. si la barra de tareas la ha tapado).</summary>
+    /// <summary>Puts the overlay back on top (e.g. if the taskbar has covered it).</summary>
     public void KeepOnTop()
     {
         if (Visible && IsHandleCreated)

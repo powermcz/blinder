@@ -2,7 +2,7 @@ using Microsoft.Win32;
 
 namespace Blinder;
 
-/// <summary>Inicio automático con Windows (clave Run del usuario actual, sin permisos de administrador).</summary>
+/// <summary>Start with Windows (current user's Run key, no administrator rights needed).</summary>
 internal static class AutoStart
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -42,7 +42,7 @@ internal static class AutoStart
         }
         catch (Exception ex)
         {
-            AppPaths.Log("No se pudo cambiar el inicio automático: " + ex.Message);
+            AppPaths.Log("Could not change autostart: " + ex.Message);
         }
     }
 }

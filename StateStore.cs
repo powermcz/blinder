@@ -3,9 +3,9 @@ using System.Text.Json;
 namespace Blinder;
 
 /// <summary>
-/// Guarda, por monitor, el brillo "normal" mientras ese monitor está atenuado por hardware.
-/// Si Blinder se cierra de forma abrupta, en el siguiente arranque se restaura ese brillo
-/// en lugar de tomar como original el valor ya atenuado.
+/// Saves, per monitor, the "normal" brightness while that monitor is dimmed by hardware.
+/// If Blinder is closed abruptly, the next startup restores that brightness
+/// instead of taking the already-dimmed value as the original.
 /// </summary>
 internal static class StateStore
 {
@@ -41,7 +41,7 @@ internal static class StateStore
         }
     }
 
-    /// <summary>Elimina entradas de monitores que ya no están conectados.</summary>
+    /// <summary>Removes entries for monitors that are no longer connected.</summary>
     public static void Prune(IEnumerable<string> keysToKeep)
     {
         lock (Gate)
@@ -70,7 +70,7 @@ internal static class StateStore
         }
         catch (Exception ex)
         {
-            AppPaths.Log("No se pudo leer state.json: " + ex.Message);
+            AppPaths.Log("Could not read state.json: " + ex.Message);
         }
         return new Dictionary<string, int>();
     }
@@ -91,7 +91,7 @@ internal static class StateStore
         }
         catch (Exception ex)
         {
-            AppPaths.Log("No se pudo escribir state.json: " + ex.Message);
+            AppPaths.Log("Could not write state.json: " + ex.Message);
         }
     }
 }

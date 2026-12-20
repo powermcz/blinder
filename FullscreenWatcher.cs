@@ -4,22 +4,22 @@ using System.Text;
 namespace Blinder;
 
 /// <summary>
-/// Detecta si la ventana en primer plano (juego, vídeo, navegador en F11...) ocupa un monitor entero
-/// y, en ese caso, en qué monitor está. No depende de que el juego use DirectX en pantalla completa
-/// exclusiva: también reconoce ventanas sin bordes, vídeo a pantalla completa en navegadores y apps UWP.
-/// Debe usarse desde el hilo de la interfaz.
+/// Detects whether the foreground window (game, video, browser in F11...) fills an entire monitor
+/// and, if so, which monitor it is on. It does not depend on the game using exclusive fullscreen DirectX:
+/// it also recognizes borderless windows, fullscreen video in browsers and UWP apps.
+/// Must be used from the UI thread.
 /// </summary>
 internal sealed class FullscreenWatcher
 {
-    // La ventana debe mantenerse así un rato antes de contar (evita falsos positivos con Alt+Tab,
-    // animaciones de ventana, lanzadores...) y dejar de estarlo un rato antes de soltarse.
+    // The window must stay like that for a moment before it counts (avoids false positives with Alt+Tab,
+    // window animations, launchers...) and must stop being fullscreen for a moment before it is released.
     private const long EnterDelayMs = 600;
     private const long ExitDelayMs = 400;
 
-    private const int ExactTolerance = 2;       // píxeles de diferencia admitidos con el rectángulo del monitor
-    private const int StreamingTolerance = 8;   // clientes de juego en la nube: algo más permisivo
+    private const int ExactTolerance = 2;       // pixels of difference allowed against the monitor rectangle
+    private const int StreamingTolerance = 8;   // cloud gaming clients: somewhat more permissive
 
-    // Valores de QUERY_USER_NOTIFICATION_STATE que Windows devuelve con una aplicación a pantalla completa.
+    // QUERY_USER_NOTIFICATION_STATE values that Windows returns when an application is fullscreen.
     private const int QunsBusy = 2;
     private const int QunsRunningD3dFullScreen = 3;
 
@@ -30,15 +30,15 @@ internal sealed class FullscreenWatcher
     private static readonly Probe ProbeNone = new(Verdict.NotFullscreen, IntPtr.Zero, IntPtr.Zero, "");
     private static readonly Probe ProbeNeutral = new(Verdict.Neutral, IntPtr.Zero, IntPtr.Zero, "");
 
-    // El escritorio en primer plano sí cuenta como «salir de la pantalla completa»: has hecho clic fuera.
+    // The desktop in the foreground does count as "leaving fullscreen": you clicked outside.
     private static readonly HashSet<string> DesktopClasses = new(StringComparer.OrdinalIgnoreCase)
     {
         "Progman", "WorkerW"
     };
 
-    // Ventanas del sistema o de Blinder que se pasan al primer plano un momento (clic en la barra de tareas,
-    // Alt+Tab, menú Inicio, la propia ventana de ajustes...). No dicen nada sobre la pantalla completa:
-    // se mantiene el estado anterior.
+    // System or Blinder windows that come to the foreground for a moment (taskbar click, Alt+Tab,
+    // Start menu, Blinder's own settings window...). They say nothing about fullscreen:
+    // the previous state is kept.
     private static readonly HashSet<string> NeutralClasses = new(StringComparer.OrdinalIgnoreCase)
     {
         "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "NotifyIconOverflowWindow", "TopLevelWindowForOverflowXamlIsland",
@@ -51,8 +51,8 @@ internal sealed class FullscreenWatcher
         "ShellExperienceHost", "StartMenuExperienceHost", "SearchHost", "SearchApp", "TextInputHost"
     };
 
-    // Clientes que muestran una partida transmitida desde la nube. Se les aplica una regla algo más
-    // permisiva (ver Detect) porque no hay documentación pública de cómo crean su ventana a pantalla completa.
+    // Clients that show a game streamed from the cloud. A somewhat more permissive rule is applied to them
+    // (see Detect) because there is no public documentation on how they create their fullscreen window.
     private static readonly HashSet<string> StreamingClients = new(StringComparer.OrdinalIgnoreCase)
     {
         "GeForceNOW"
@@ -70,13 +70,13 @@ internal sealed class FullscreenWatcher
     private uint _cachedPid;
     private string _cachedName = "";
 
-    /// <summary>Monitor con una aplicación a pantalla completa (ya confirmada), o IntPtr.Zero.</summary>
+    /// <summary>Monitor with a fullscreen application (already confirmed), or IntPtr.Zero.</summary>
     public IntPtr MonitorHandle { get; private set; }
 
-    /// <summary>Descripción de la aplicación detectada: proceso y clase de ventana.</summary>
+    /// <summary>Description of the detected application: process and window class.</summary>
     public string Description { get; private set; } = "";
 
-    /// <summary>Análisis de la última ventana en primer plano (para la ventana de ajustes y el diagnóstico).</summary>
+    /// <summary>Analysis of the last foreground window (for the settings window and diagnostics).</summary>
     public string LastAnalysis { get; private set; } = "";
 
     public void Reset()
@@ -92,7 +92,7 @@ internal sealed class FullscreenWatcher
     {
         var probe = Detect(slots);
 
-        // Ventana neutra (barra de tareas, Alt+Tab, la ventana de ajustes...): no cambia nada.
+        // Neutral window (taskbar, Alt+Tab, the settings window...): nothing changes.
         if (probe.Verdict == Verdict.Neutral)
             return;
 
@@ -111,7 +111,7 @@ internal sealed class FullscreenWatcher
             {
                 MonitorHandle = probe.Monitor;
                 Description = _candidateDescription;
-                AppPaths.Log("Pantalla completa detectada: " + Description);
+                AppPaths.Log("Fullscreen detected: " + Description);
             }
             return;
         }
@@ -127,7 +127,7 @@ internal sealed class FullscreenWatcher
             }
             else if (nowMs - _noneSinceMs >= ExitDelayMs)
             {
-                AppPaths.Log("Pantalla completa terminada: " + Description);
+                AppPaths.Log("Fullscreen ended: " + Description);
                 MonitorHandle = IntPtr.Zero;
                 Description = "";
                 _noneSinceMs = -1;
@@ -139,7 +139,7 @@ internal sealed class FullscreenWatcher
     {
         IntPtr hwnd = NativeMethods.GetForegroundWindow();
         if (hwnd == IntPtr.Zero)
-            return ProbeNeutral;   // Windows pasa un instante sin ventana en primer plano al cambiar entre ventanas
+            return ProbeNeutral;   // Windows spends a moment with no foreground window when switching between windows
 
         NativeMethods.GetWindowThreadProcessId(hwnd, out uint pid);
         if (pid == _ownPid)
@@ -158,7 +158,7 @@ internal sealed class FullscreenWatcher
         if (!NativeMethods.IsWindowVisible(hwnd) || NativeMethods.IsIconic(hwnd))
             return ProbeNone;
 
-        // Ventanas de aplicaciones UWP suspendidas o de otros escritorios virtuales.
+        // Windows of suspended UWP apps or of other virtual desktops.
         if (NativeMethods.DwmGetWindowAttribute(hwnd, NativeMethods.DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0 && cloaked != 0)
             return ProbeNone;
 
@@ -187,31 +187,31 @@ internal sealed class FullscreenWatcher
 
         string? reason = null;
 
-        // 1) Rectángulo igual al del monitor: pantalla completa exclusiva, sin bordes, F11 en navegadores,
-        //    reproductores de vídeo y apps UWP. Una ventana maximizada normal NO coincide: Windows le
-        //    añade un marco invisible que la hace sobresalir ~8 px (o no cubre la barra de tareas).
+        // 1) Rectangle equal to the monitor's: exclusive fullscreen, borderless, F11 in browsers,
+        //    video players and UWP apps. A normal maximized window does NOT match: Windows adds an
+        //    invisible frame that makes it stick out ~8 px (or it does not cover the taskbar).
         if (Math.Abs(rect.Left - mon.Left) <= ExactTolerance
             && Math.Abs(rect.Top - mon.Top) <= ExactTolerance
             && Math.Abs(rect.Right - mon.Right) <= ExactTolerance
             && Math.Abs(rect.Bottom - mon.Bottom) <= ExactTolerance)
         {
-            reason = "rectángulo igual al del monitor";
+            reason = "rectangle equals the monitor's";
         }
-        // 2) Ventana sin barra de título que cubre el monitor y sobresale un poco.
+        // 2) Window without a title bar that covers the monitor and sticks out a little.
         else if (!hasCaption && Covers(rect, mon, 0))
         {
-            reason = "sin barra de título y cubre el monitor";
+            reason = "no title bar and covers the monitor";
         }
-        // 3) Clientes de juego en la nube: tolerancia mayor y se admite barra de título si no está maximizada.
+        // 3) Cloud gaming clients: larger tolerance, and a title bar is accepted if the window is not maximized.
         else if (streaming && Covers(rect, mon, StreamingTolerance) && !NativeMethods.IsZoomed(hwnd))
         {
-            reason = "cliente de juegos en la nube";
+            reason = "cloud gaming client";
         }
-        // 4) Respaldo: la propia Windows (la que decide si silenciar notificaciones) dice que hay una
-        //    aplicación a pantalla completa y la ventana en primer plano ocupa casi todo su monitor.
+        // 4) Fallback: Windows itself (which decides whether to silence notifications) says an
+        //    application is fullscreen and the foreground window takes up almost its entire monitor.
         else if (coverage >= 0.8 && WindowsReportsFullscreen())
         {
-            reason = "Windows indica pantalla completa";
+            reason = "Windows reports fullscreen";
         }
 
         LogForeground(hwnd, process, className, style, rect, mon, index, coverage, reason);
@@ -234,7 +234,7 @@ internal sealed class FullscreenWatcher
         }
     }
 
-    /// <summary>Registra qué se ha decidido para cada ventana en primer plano (una línea por cambio, no por sondeo).</summary>
+    /// <summary>Logs what was decided for each foreground window (one line per change, not per poll).</summary>
     private void LogForeground(IntPtr hwnd, string process, string className, int style,
         NativeMethods.RECT rect, Rectangle mon, int index, double coverage, string? reason)
     {
@@ -244,12 +244,12 @@ internal sealed class FullscreenWatcher
             return;
         _lastKey = key;
 
-        string verdict = reason != null ? $"pantalla completa ({reason})" : "ventana normal";
-        LastAnalysis = $"{process} ({className}) en el monitor {index + 1}: {verdict}, cubre el {coverage:P0}";
-        AppPaths.Log($"Primer plano: proceso={process} clase={className} estilo=0x{style:X8} " +
-                     $"ventana=({rect.Left},{rect.Top},{rect.Right},{rect.Bottom}) " +
+        string verdict = reason != null ? $"fullscreen ({reason})" : "normal window";
+        LastAnalysis = $"{process} ({className}) on monitor {index + 1}: {verdict}, covers {coverage:P0}";
+        AppPaths.Log($"Foreground: process={process} class={className} style=0x{style:X8} " +
+                     $"window=({rect.Left},{rect.Top},{rect.Right},{rect.Bottom}) " +
                      $"monitor{index + 1}=({mon.Left},{mon.Top},{mon.Right},{mon.Bottom}) " +
-                     $"cobertura={coverage:P0} → {verdict}");
+                     $"coverage={coverage:P0} → {verdict}");
     }
 
     private static double CoverageOf(NativeMethods.RECT rect, Rectangle mon)

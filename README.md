@@ -1,127 +1,127 @@
 # Blinder
 
-Aplicación de bandeja para **Windows 11** con varios monitores. Mantiene atenuados todos los monitores en los que **no** está el ratón, de dos formas a la vez:
+Tray application for **Windows 11** with multiple monitors. It keeps every monitor the mouse is **not** on dimmed, in two ways at once:
 
-- **Brillo real del monitor**: DDC/CI en monitores externos y WMI en el panel integrado de portátiles.
-- **Capa oscura**: una ventana negra translúcida, siempre encima y transparente a los clics, sobre cada monitor inactivo (con fundido suave).
+- **Real monitor brightness**: DDC/CI on external monitors and WMI on a laptop's built-in panel.
+- **Dark overlay**: a translucent black window, always on top and click-through, over each inactive monitor (with a smooth fade).
 
-En cuanto el ratón cruza a otro monitor, ese se ilumina y el anterior se atenúa. Esto y la atenuación por pantalla completa son **dos funciones independientes**: puedes dejar el seguimiento del ratón desactivado (todos los monitores iluminados) y que solo se atenúen al empezar un juego o vídeo a pantalla completa. Si un juego o un vídeo pasa a pantalla completa, su monitor se mantiene iluminado aunque el ratón esté en otro (ver [Pantalla completa](#pantalla-completa-juegos-y-vídeo)).
+As soon as the mouse crosses to another monitor, that one lights up and the previous one dims. This and fullscreen dimming are **two independent features**: you can leave mouse tracking off (all monitors lit) and have them dim only when a game or video goes fullscreen. If a game or video goes fullscreen, its monitor stays lit even if the mouse is on another one (see [Fullscreen](#fullscreen-games-and-video)).
 
-## Compilar y ejecutar
+## Build and run
 
-Requisitos: Windows 10/11 x64 y el [SDK de .NET 9](https://dotnet.microsoft.com/download) (`winget install Microsoft.DotNet.SDK.9`). Con el SDK 8 basta cambiar `TargetFramework` a `net8.0-windows` en `Blinder.csproj`.
+Requirements: Windows 10/11 x64 and the [.NET 9 SDK](https://dotnet.microsoft.com/download) (`winget install Microsoft.DotNet.SDK.9`). With SDK 8 you only need to change `TargetFramework` to `net8.0-windows` in `Blinder.csproj`.
 
 ```powershell
 git clone https://github.com/powermcz/blinder.git
 cd blinder
-.\build.ps1          # genera .\dist\Blinder.exe
-.\build.ps1 -Run     # compila y lo lanza
+.\build.ps1          # produces .\dist\Blinder.exe
+.\build.ps1 -Run     # builds and launches it
 ```
 
-`build.ps1` comprueba que el SDK instalado sea compatible con el `TargetFramework` del proyecto y limpia restos de restauraciones anteriores. El resultado es un único `Blinder.exe` que necesita el *.NET Desktop Runtime* de esa misma versión (viene con el SDK).
+`build.ps1` checks that the installed SDK is compatible with the project's `TargetFramework` and cleans up leftovers from earlier restores. The result is a single `Blinder.exe` that needs the *.NET Desktop Runtime* of that same version (it comes with the SDK).
 
-Durante el desarrollo también sirve `dotnet run`.
+`dotnet run` also works during development.
 
-## Uso
+## Usage
 
-Blinder vive en la bandeja del sistema (si no ves el icono, está en el desplegable `^`).
+Blinder lives in the system tray (if you don't see the icon, it is in the `^` overflow).
 
-| Acción | Efecto |
+| Action | Effect |
 |---|---|
-| **Ctrl+Alt+B** | Activar / pausar el seguimiento del ratón |
-| **Ctrl+Alt+G** | Activar / desactivar la atenuación con pantalla completa (muestra un aviso con el nuevo estado) |
-| **Clic** en el icono | Activar / pausar el seguimiento del ratón (la atenuación por pantalla completa sigue su propio ajuste) |
-| Clic derecho | Atenuar según el ratón, Atenuar con pantalla completa, Ajustes, Iniciar con Windows, Salir |
+| **Ctrl+Alt+B** | Turn mouse tracking on / pause it |
+| **Ctrl+Alt+G** | Turn dimming on fullscreen on / off (shows a notification with the new state) |
+| **Click** the icon | Turn mouse tracking on / pause it (fullscreen dimming follows its own setting) |
+| Right-click | Dim based on the mouse, Dim with fullscreen games and video, Settings, Start with Windows, Exit |
 
-Con la pausa (y sin pantalla completa) o al salir, todos los monitores recuperan su brillo original.
+When paused (and with no fullscreen app) or on exit, all monitors return to their original brightness.
 
-### Ajustes
+### Settings
 
-| Ajuste | Qué hace | Por defecto |
+| Setting | What it does | Default |
 |---|---|---|
-| Capa oscura / Oscuridad | Opacidad de la capa negra sobre los monitores inactivos (0–95 %) | activada, 60 % |
-| Bajar el brillo del monitor / Brillo | Brillo de los monitores inactivos como % de su brillo normal | activado, 30 % |
-| Duración del fundido | Animación de la capa al cambiar de monitor | 200 ms |
-| Retardo al cambiar | Tiempo que el ratón debe estar en otro monitor antes de cambiar el activo; evita parpadeos al cruzar de paso | 100 ms |
-| Atenuar los monitores inactivos según el ratón | Seguimiento del ratón (el icono lo activa y pausa con un clic) | activado |
-| Atenuar al pasar a pantalla completa | Un juego o vídeo a pantalla completa fija su monitor como activo y atenúa el resto, esté donde esté el ratón **y aunque el seguimiento del ratón esté desactivado** | activado |
-| Iniciar con Windows | Arranque automático (clave `Run` del usuario) | desactivado |
+| Dark overlay / Overlay darkness | Opacity of the black overlay on inactive monitors (0–95 %) | on, 60 % |
+| Lower the monitor's own brightness / Inactive monitor brightness | Brightness of inactive monitors as a % of their normal brightness | on, 30 % |
+| Fade duration | Overlay animation when switching monitors | 200 ms |
+| Delay before switching monitors | How long the mouse must stay on another monitor before the active one changes; avoids flicker when you just pass through | 100 ms |
+| Dim inactive monitors based on the mouse | Mouse tracking (clicking the tray icon turns it on and pauses it) | on |
+| Dim the other screens when a game or video goes fullscreen | A fullscreen game or video pins its monitor as the active one and dims the rest, wherever the mouse is **and even if mouse tracking is off** | on |
+| Start with Windows | Autostart (the user's `Run` registry key) | off |
 
-Se pueden usar las dos técnicas, una sola, o ninguna. Los cambios se aplican y guardan al instante.
+You can use both techniques, just one, or neither. Changes are applied and saved instantly.
 
-La ventana de ajustes lista los monitores detectados y qué método de brillo usa cada uno (`DDC/CI`, `WMI (panel integrado)` o `sin control de brillo`, en cuyo caso solo se usa la capa oscura).
+The settings window lists the detected monitors and the brightness method each one uses (`DDC/CI`, `WMI (built-in panel)` or `no brightness control (overlay only)`, in which case only the dark overlay is used).
 
-### Tema
+### Theme
 
-La ventana de ajustes sigue el tema de Windows (*Configuración › Personalización › Colores › Elige tu modo*): barra de título y controles oscuros si las aplicaciones usan el modo oscuro. Si cambias el modo con la ventana abierta, se actualiza al momento. El menú contextual del icono mantiene el aspecto del sistema.
+The settings window follows the Windows theme (*Settings › Personalization › Colors › Choose your mode*): dark title bar and controls if apps use dark mode. If you change the mode while the window is open, it updates immediately. The tray icon's context menu keeps the system look.
 
-## Pantalla completa (juegos y vídeo)
+## Fullscreen (games and video)
 
-Cada 250 ms Blinder mira la ventana en primer plano. La considera «a pantalla completa» si ocupa un monitor entero y no es una ventana normal maximizada:
+Every 250 ms Blinder looks at the foreground window. It counts it as "fullscreen" if it fills an entire monitor and is not a normal maximized window:
 
-- su rectángulo coincide con el del monitor (juegos en pantalla completa o sin bordes, F11 en navegadores, YouTube/Netflix a pantalla completa, reproductores de vídeo, apps de la Tienda), o
-- no tiene barra de título y cubre todo el monitor.
+- its rectangle matches the monitor's (fullscreen or borderless games, F11 in browsers, YouTube/Netflix fullscreen, video players, Store apps), or
+- it has no title bar and covers the whole monitor.
 
-Si ninguna de las dos reglas lo reconoce, se pregunta a Windows (`SHQueryUserNotificationState`, lo que usa el sistema para silenciar notificaciones durante un juego): si dice que hay una aplicación a pantalla completa y la ventana en primer plano ocupa al menos el 80 % de su monitor, también cuenta.
+If neither rule recognizes it, Windows is asked (`SHQueryUserNotificationState`, which the system uses to silence notifications during a game): if it says an application is fullscreen and the foreground window takes up at least 80 % of its monitor, that counts too.
 
-Además debe mantenerse así unos 600 ms (evita falsos positivos con Alt+Tab o animaciones). La barra de tareas, la vista de tareas, el menú Inicio y las ventanas de Blinder (incluida la de ajustes) **no cambian el estado**: puedes abrir los ajustes con un juego a pantalla completa en otro monitor sin que se suelte. Hacer clic en el escritorio o en otra aplicación sí lo termina.
+It must also stay that way for about 600 ms (this avoids false positives with Alt+Tab or animations). The taskbar, task view, Start menu and Blinder's own windows (including the settings window) **do not change the state**: you can open the settings with a fullscreen game on another monitor without it being released. Clicking the desktop or another application does end it.
 
-Mientras dura, el monitor de esa ventana queda iluminado y los demás se atenúan. **Al hacer clic en otra ventana (por ejemplo, en otro monitor) el foco cambia y Blinder vuelve a seguir al ratón** hasta que vuelva a haber una pantalla completa en primer plano. La ventana de ajustes muestra `Pantalla completa: <proceso> (<clase>) → monitor N` cuando hay una detectada y, debajo, `Última ventana analizada`, con la decisión para la última ventana en primer plano (y por qué).
+While it lasts, that window's monitor stays lit and the others are dimmed. **When you click another window (for example on another monitor) the focus changes and Blinder goes back to following the mouse** until a fullscreen window is in the foreground again. The settings window shows `Fullscreen: <process> (<class>) → monitor N` when one is detected and, below it, `Last window analyzed`, with the decision for the last foreground window (and why).
 
 ### GeForce NOW
 
-El cliente de escritorio de GeForce NOW (`GeForceNOW.exe`) está reconocido como cliente de juegos en la nube y se le aplica una regla algo más permisiva (cubrir el monitor con 8 px de margen, aunque tenga barra de título, siempre que no esté maximizada). La partida en el navegador (play.geforcenow.com) se trata como cualquier otra pantalla completa del navegador.
+The GeForce NOW desktop client (`GeForceNOW.exe`) is recognized as a cloud gaming client and gets a somewhat more permissive rule (covering the monitor within an 8 px margin, even with a title bar, as long as it is not maximized). Playing in the browser (play.geforcenow.com) is treated like any other browser fullscreen.
 
-> NVIDIA no documenta cómo crea el cliente su ventana de pantalla completa, así que esto **no está verificado en un equipo real**. Si GeForce NOW no se detecta, abre los ajustes con el juego a pantalla completa en otro monitor y mira la línea de «Pantalla completa». Blinder anota en `blinder.log` cada cambio de ventana en primer plano con lo que ha decidido (`Primer plano: proceso=… clase=… estilo=… ventana=… monitor1=… cobertura=… → …`) y cuándo empieza y termina la pantalla completa, que es lo que hace falta para ajustar la regla.
+> NVIDIA does not document how the client creates its fullscreen window, so this is **not verified on a real machine**. If GeForce NOW is not detected, open the settings with the game fullscreen on another monitor and look at the "Fullscreen" line. Blinder writes to `blinder.log` every foreground window change with what it decided (`Foreground: process=… class=… style=… window=… monitor1=… coverage=… → …`) and when fullscreen starts and ends, which is what is needed to tune the rule.
 
-## Cómo funciona
+## How it works
 
-- **Seguimiento**: un temporizador (40 ms) lee la posición del cursor y averigua en qué monitor está. El cambio de monitor activo solo cuesta unas llamadas a Win32.
-- **Capa oscura** (`OverlayForm`): una ventana por monitor con estilos `WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST`. El alfa se anima con `SetLayeredWindowAttributes`. No roba foco, no sale en Alt+Tab y deja pasar ratón y teclado. Cada segundo se reafirma que esté por encima de la barra de tareas.
-- **Brillo real** (`HardwareBrightness`): DDC/CI y WMI son lentos, así que cada monitor tiene su propio hilo y las órdenes se agrupan (solo cuenta la última). Antes de atenuar un monitor se lee su brillo actual, de modo que se respeta lo que hayas ajustado a mano; al reactivarlo se restaura exactamente ese valor. El porcentaje de brillo atenuado se aplica al tramo entre el mínimo del monitor y tu brillo normal, así que nunca baja de ese mínimo.
-- **Cambios de configuración**: al conectar/desconectar monitores, cambiar la resolución, reanudar tras suspensión o desbloquear la sesión, se vuelve a detectar todo. Los eventos de pantalla que no cambian los monitores ni sus rectángulos (típicos al abrir un juego) se ignoran, para no tocar el brillo en mitad de una partida.
-- **DPI**: la app es *PerMonitorV2*, por lo que funciona con monitores con escalados distintos.
+- **Tracking**: a timer (40 ms) reads the cursor position and works out which monitor it is on. Changing the active monitor costs just a few Win32 calls.
+- **Dark overlay** (`OverlayForm`): one window per monitor with the styles `WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST`. The alpha is animated with `SetLayeredWindowAttributes`. It never takes focus, does not appear in Alt+Tab and lets the mouse and keyboard through. Every second it re-asserts that it is above the taskbar.
+- **Real brightness** (`HardwareBrightness`): DDC/CI and WMI are slow, so each monitor has its own thread and commands are coalesced (only the last one counts). Before dimming a monitor, its current brightness is read, so whatever you have set by hand is respected; when it is re-activated, exactly that value is restored. The dimmed brightness percentage is applied to the span between the monitor's minimum and your normal brightness, so it never goes below that minimum.
+- **Configuration changes**: when monitors are connected/disconnected, the resolution changes, the PC resumes from sleep or the session is unlocked, everything is detected again. Display events that change neither the monitors nor their rectangles (typical when a game opens) are ignored, so brightness is not touched in the middle of a game.
+- **DPI**: the app is *PerMonitorV2*, so it works with monitors at different scale factors.
 
-## Archivos de datos
+## Data files
 
-En `%APPDATA%\Blinder\`:
+In `%APPDATA%\Blinder\`:
 
-- `settings.json`: ajustes.
-- `state.json`: brillo normal de los monitores *mientras están atenuados*. Si Blinder se cerrara de forma abrupta, en el siguiente arranque se restaura ese brillo. Se borra solo cuando todo está restaurado.
-- `blinder.log`: registro de actividad y errores. Incluye el arranque, la pantalla completa y cada cambio de ventana en primer plano que se analiza (nombre del proceso, clase y posición de la ventana). Al pasar de 256 KB se borra y empieza de nuevo. No se envía a ningún sitio, pero revísalo antes de compartirlo.
+- `settings.json`: settings.
+- `state.json`: the normal brightness of monitors *while they are dimmed*. If Blinder were closed abruptly, that brightness is restored on the next start. It is deleted only when everything has been restored.
+- `blinder.log`: activity and error log. It includes startup, fullscreen, and every foreground window change that is analyzed (process name, class and window position). When it exceeds 256 KB it is deleted and started again. It is not sent anywhere, but review it before sharing it.
 
-## Limitaciones y problemas habituales
+## Limitations and common problems
 
-- **El brillo del monitor no cambia, solo la capa**: el monitor debe tener activado **DDC/CI** en su menú OSD. Algunos adaptadores y docks (DisplayLink, algunos HDMI/KVM) no transmiten DDC/CI; en ese caso queda la capa oscura.
-- **Portátil con panel integrado**: se controla por WMI. Si el controlador gráfico no lo expone, ese panel solo usa la capa.
-- **Escrituras DDC/CI**: solo se escribe al cambiar de monitor activo o al tocar los ajustes, nunca de forma continua.
-- **Barra de tareas**: Windows puede volver a poner la barra de tareas por encima durante un segundo tras interactuar con ella; la capa la recupera enseguida.
-- **Pantalla completa exclusiva** (algunos juegos): la capa no puede dibujarse sobre ese monitor, pero ese es justo el monitor que se mantiene iluminado; los demás sí se atenúan.
-- **Juegos que se minimizan al pasar el ratón o hacer clic en otro monitor**: es el comportamiento del juego, no de Blinder. La capa deja pasar los clics, así que hacer clic en un monitor atenuado actúa sobre lo que hay debajo.
-- **Capturas y grabaciones**: la capa oscura aparece en ellas.
-- **Pantallas especiales de Windows** (UAC, bloqueo): son otro escritorio y la capa no se ve en ellas.
+- **The monitor's brightness does not change, only the overlay**: the monitor must have **DDC/CI** enabled in its OSD menu. Some adapters and docks (DisplayLink, some HDMI/KVM switches) do not pass DDC/CI through; in that case only the dark overlay is used.
+- **Laptop with built-in panel**: it is controlled through WMI. If the graphics driver does not expose it, that panel only uses the overlay.
+- **DDC/CI writes**: they only happen when the active monitor changes or when you touch the settings, never continuously.
+- **Taskbar**: Windows may put the taskbar back on top for a second after you interact with it; the overlay recovers right away.
+- **Exclusive fullscreen** (some games): the overlay cannot be drawn over that monitor, but that is exactly the monitor that stays lit; the others are dimmed as usual.
+- **Games that minimize when the mouse moves or you click on another monitor**: that is the game's behavior, not Blinder's. The overlay lets clicks through, so clicking on a dimmed monitor acts on what is underneath.
+- **Screenshots and recordings**: the dark overlay appears in them.
+- **Special Windows screens** (UAC, lock screen): they are a different desktop and the overlay is not visible on them.
 
-## Estructura
+## Structure
 
 ```
-Blinder.csproj        proyecto (.NET, WinForms)
-Program.cs            punto de entrada, instancia única, DPI
-TrayApp.cs            icono de bandeja, menú, atajo global
-SettingsForm.cs       ventana de ajustes
-ThemeHelper.cs        tema claro/oscuro de la ventana de ajustes
-BlinderEngine.cs      seguimiento del ratón y lógica de atenuación
-FullscreenWatcher.cs  detección de juegos y vídeo a pantalla completa
-MonitorSlot.cs        un monitor: capa + brillo
-OverlayForm.cs        ventana de la capa oscura
-HardwareBrightness.cs brillo físico (DDC/CI y WMI) en hilo propio
-MonitorEnumerator.cs  detección de monitores
-BlinderSettings.cs    ajustes persistentes
-StateStore.cs         recuperación tras cierre abrupto
-HotkeyWindow.cs       atajos globales Ctrl+Alt+B y Ctrl+Alt+G
-AutoStart.cs          inicio con Windows
-AppPaths.cs           carpeta de datos y registro (blinder.log)
-TrayIcons.cs          iconos dibujados en tiempo de ejecución
+Blinder.csproj        project (.NET, WinForms)
+Program.cs            entry point, single instance, DPI
+TrayApp.cs            tray icon, menu, global hotkeys
+SettingsForm.cs       settings window
+ThemeHelper.cs        light/dark theme for the settings window
+BlinderEngine.cs      mouse tracking and dimming logic
+FullscreenWatcher.cs  detection of fullscreen games and video
+MonitorSlot.cs        one monitor: overlay + brightness
+OverlayForm.cs        dark overlay window
+HardwareBrightness.cs physical brightness (DDC/CI and WMI) on its own thread
+MonitorEnumerator.cs  monitor detection
+BlinderSettings.cs    persistent settings
+StateStore.cs         recovery after an abrupt shutdown
+HotkeyWindow.cs       global hotkeys Ctrl+Alt+B and Ctrl+Alt+G
+AutoStart.cs          start with Windows
+AppPaths.cs           data folder and log (blinder.log)
+TrayIcons.cs          icons drawn at runtime
 NativeMethods.cs      P/Invoke
-Assets\blinder.ico    icono de la aplicación
-build.ps1             script de compilación
+Assets\blinder.ico    application icon
+build.ps1             build script
 ```

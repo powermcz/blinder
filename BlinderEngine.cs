@@ -5,13 +5,13 @@ using WinTimer = System.Windows.Forms.Timer;
 namespace Blinder;
 
 /// <summary>
-/// Núcleo de Blinder: decide qué monitor se mantiene brillante y atenúa todos los demás,
-/// tanto con una capa oscura como bajando su brillo físico.
-/// Hay dos modos independientes que deciden qué monitor se mantiene brillante:
-///  - Seguimiento del ratón (ajuste Enabled): el monitor activo es el que tiene el ratón.
-///  - Pantalla completa (ajuste DimOnFullscreen): el monitor con un juego o vídeo a pantalla completa es el activo,
-///    esté donde esté el ratón y aunque el seguimiento del ratón esté desactivado; al terminar, todo vuelve a como estaba.
-/// Debe crearse y usarse desde el hilo de la interfaz.
+/// Blinder's core: decides which monitor stays bright and dims all the others,
+/// both with a dark overlay and by lowering their physical brightness.
+/// Two independent modes decide which monitor stays bright:
+///  - Mouse tracking (Enabled setting): the active monitor is the one with the mouse.
+///  - Fullscreen (DimOnFullscreen setting): the monitor with a fullscreen game or video is the active one,
+///    wherever the mouse is and even if mouse tracking is off; when it ends, everything goes back to how it was.
+/// Must be created and used from the UI thread.
 /// </summary>
 internal sealed class BlinderEngine : IDisposable
 {
@@ -25,8 +25,8 @@ internal sealed class BlinderEngine : IDisposable
     private readonly List<MonitorSlot> _slots = new();
 
     private BlinderSettings _settings;
-    private MonitorSlot? _active;      // monitor que se mantiene brillante
-    private MonitorSlot? _candidate;   // monitor al que ha pasado el ratón, pendiente del retardo
+    private MonitorSlot? _active;      // monitor that stays bright
+    private MonitorSlot? _candidate;   // monitor the mouse has moved to, waiting for the delay
     private long _candidateSinceMs;
     private bool _forceRebuild;
     private bool _disposed;
@@ -35,7 +35,7 @@ internal sealed class BlinderEngine : IDisposable
     {
         _settings = settings;
 
-        // Fuerza la creación del manejador en el hilo de la interfaz para poder hacer BeginInvoke desde otros hilos.
+        // Forces the handle to be created on the UI thread so BeginInvoke can be called from other threads.
         _ = _marshal.Handle;
 
         _poll.Tick += (_, _) => Tick();
@@ -59,8 +59,8 @@ internal sealed class BlinderEngine : IDisposable
         SystemEvents.SessionEnding += OnSessionEnding;
 
         Rebuild(force: true);
-        AppPaths.Log($"Blinder iniciado: {_slots.Count} monitores, activado={_settings.Enabled}, " +
-                     $"atenuar con pantalla completa={_settings.DimOnFullscreen}");
+        AppPaths.Log($"Blinder started: {_slots.Count} monitors, enabled={_settings.Enabled}, " +
+                     $"dim on fullscreen={_settings.DimOnFullscreen}");
         _poll.Start();
         _topmost.Start();
         _fullscreenTimer.Start();
@@ -68,13 +68,13 @@ internal sealed class BlinderEngine : IDisposable
 
     // ------------------------------------------------------------------ API
 
-    /// <summary>Aplica ajustes nuevos (o cambios de activado/pausa) de inmediato.</summary>
+    /// <summary>Applies new settings (or enabled/paused changes) immediately.</summary>
     public void ApplySettings(BlinderSettings settings)
     {
         _settings = settings;
         if (!settings.DimOnFullscreen)
             _fullscreen.Reset();
-        // Sin seguimiento del ratón solo puede haber monitor activo si hay una pantalla completa fijándolo.
+        // Without mouse tracking there can only be an active monitor if a fullscreen app is pinning it.
         if (!settings.Enabled && FindSlot(_fullscreen.MonitorHandle) == null)
         {
             _active = null;
@@ -83,7 +83,7 @@ internal sealed class BlinderEngine : IDisposable
         ApplyAll();
     }
 
-    /// <summary>Una línea descriptiva por monitor (y por la pantalla completa detectada), para la ventana de ajustes.</summary>
+    /// <summary>One descriptive line per monitor (and one for the detected fullscreen app), for the settings window.</summary>
     public IReadOnlyList<string> Describe()
     {
         var lines = new List<string>();
@@ -92,40 +92,40 @@ internal sealed class BlinderEngine : IDisposable
         {
             var b = slot.Info.Bounds;
             string marker = ReferenceEquals(slot, _active) ? "● " : "○ ";
-            string primary = slot.Info.IsPrimary ? " (principal)" : "";
+            string primary = slot.Info.IsPrimary ? " (primary)" : "";
             lines.Add($"{marker}Monitor {n}: {slot.Info.FriendlyName} {b.Width}×{b.Height}{primary} · {slot.Hardware.Status}");
             n++;
         }
 
         if (_slots.Count == 0)
         {
-            lines.Add("No se detectó ningún monitor.");
+            lines.Add("No monitor detected.");
         }
         else if (_slots.Count == 1)
         {
-            lines.Add("Solo hay un monitor conectado: no hay nada que atenuar.");
+            lines.Add("Only one monitor is connected: there is nothing to dim.");
         }
         else if (_settings.DimOnFullscreen)
         {
             var pinned = FindSlot(_fullscreen.MonitorHandle);
             lines.Add(pinned == null
-                ? "Pantalla completa: ninguna detectada"
-                : $"Pantalla completa: {_fullscreen.Description} → monitor {_slots.IndexOf(pinned) + 1}");
+                ? "Fullscreen: none detected"
+                : $"Fullscreen: {_fullscreen.Description} → monitor {_slots.IndexOf(pinned) + 1}");
             if (_fullscreen.LastAnalysis.Length > 0)
-                lines.Add("Última ventana analizada: " + _fullscreen.LastAnalysis);
+                lines.Add("Last window analyzed: " + _fullscreen.LastAnalysis);
         }
         return lines;
     }
 
-    // ------------------------------------------------------------ bucle
+    // ------------------------------------------------------------ loop
 
     private void Tick()
     {
         if (_disposed || _slots.Count < 2)
             return;
 
-        // Un juego o vídeo a pantalla completa fija el monitor activo, esté donde esté el ratón
-        // y esté o no activado el seguimiento del ratón.
+        // A fullscreen game or video pins the active monitor, wherever the mouse is
+        // and whether or not mouse tracking is on.
         var pinned = FindSlot(_fullscreen.MonitorHandle);
         if (pinned != null)
         {
@@ -137,7 +137,7 @@ internal sealed class BlinderEngine : IDisposable
 
         if (!_settings.Enabled)
         {
-            // Sin seguimiento del ratón y sin pantalla completa: todos los monitores iluminados.
+            // No mouse tracking and no fullscreen app: all monitors lit.
             if (_active != null)
             {
                 _active = null;
@@ -214,17 +214,17 @@ internal sealed class BlinderEngine : IDisposable
 
     private void ApplyAll()
     {
-        // _active solo está definido si hay seguimiento del ratón o una pantalla completa fijándolo.
+        // _active is only set if there is mouse tracking or a fullscreen app pinning it.
         bool canDim = _slots.Count > 1 && _active != null;
         foreach (var slot in _slots)
             slot.Apply(canDim && !ReferenceEquals(slot, _active), _settings);
     }
 
-    // ------------------------------------------------- cambios del sistema
+    // ------------------------------------------------- system changes
 
     /// <param name="force">
-    /// true: reconstruye siempre (arranque, reanudación, desbloqueo, cuando conviene reponer brillo y capas).
-    /// false: solo si la lista de monitores o sus rectángulos han cambiado de verdad.
+    /// true: always rebuild (startup, resume, unlock, whenever brightness and overlays need to be restored).
+    /// false: only if the monitor list or their rectangles have really changed.
     /// </param>
     private void Rebuild(bool force)
     {
@@ -233,8 +233,8 @@ internal sealed class BlinderEngine : IDisposable
 
         var monitors = MonitorEnumerator.Enumerate();
 
-        // Muchos eventos de pantalla (HDR, tasa de refresco, juegos que tocan el modo de vídeo) no cambian nada
-        // que nos afecte: entonces no se toca el brillo ni las capas, para no generar tráfico DDC/CI en mitad de una partida.
+        // Many display events (HDR, refresh rate, games touching the video mode) change nothing that affects us:
+        // in that case brightness and overlays are left alone, to avoid DDC/CI traffic in the middle of a game.
         if (!force && _slots.Count == monitors.Count && _slots.Select(s => s.Info).SequenceEqual(monitors))
             return;
 
@@ -274,7 +274,7 @@ internal sealed class BlinderEngine : IDisposable
         }
         catch
         {
-            // La aplicación se está cerrando.
+            // The application is shutting down.
         }
     }
 
@@ -292,7 +292,7 @@ internal sealed class BlinderEngine : IDisposable
             PostToUi(() => ScheduleRebuild(true));
     }
 
-    /// <summary>Cierre de sesión o apagado: restaura el brillo aunque no haya tiempo de cerrar con calma.</summary>
+    /// <summary>Logoff or shutdown: restores brightness even if there is no time to close calmly.</summary>
     private void OnSessionEnding(object sender, SessionEndingEventArgs e)
     {
         var slots = _slots.ToArray();
@@ -302,11 +302,11 @@ internal sealed class BlinderEngine : IDisposable
             slot.Hardware.WaitShutdown(3000);
     }
 
-    // --------------------------------------------------------- limpieza
+    // --------------------------------------------------------- cleanup
 
     private void ShutdownSlots()
     {
-        // Primero se pide a todos que restauren su brillo (en paralelo) y luego se espera.
+        // First everyone is asked to restore their brightness (in parallel), then we wait.
         foreach (var slot in _slots)
             slot.Hardware.BeginShutdown();
         foreach (var slot in _slots)

@@ -2,7 +2,7 @@ using Microsoft.Win32;
 
 namespace Blinder;
 
-/// <summary>Aplica el tema claro u oscuro de Windows a las ventanas propias de Blinder.</summary>
+/// <summary>Applies the Windows light or dark theme to Blinder's own windows.</summary>
 internal static class ThemeHelper
 {
     private static readonly Color DarkBack = Color.FromArgb(32, 32, 32);
@@ -10,7 +10,7 @@ internal static class ThemeHelper
     private static readonly Color DarkField = Color.FromArgb(45, 45, 45);
     private static readonly Color DarkBorder = Color.FromArgb(110, 110, 110);
 
-    /// <summary>true si las aplicaciones de Windows usan el tema oscuro (Configuración > Personalización > Colores).</summary>
+    /// <summary>true if Windows apps use the dark theme (Settings > Personalization > Colors).</summary>
     public static bool IsDark()
     {
         try
@@ -24,7 +24,7 @@ internal static class ThemeHelper
         }
     }
 
-    /// <summary>Aplica el tema actual al formulario, a sus controles y a su barra de título. Se puede llamar varias veces.</summary>
+    /// <summary>Applies the current theme to the form, its controls and its title bar. Can be called repeatedly.</summary>
     public static void Apply(Form form)
     {
         bool dark = IsDark();
@@ -86,7 +86,7 @@ internal static class ThemeHelper
                     break;
             }
 
-            // Etiquetas, casillas, deslizadores y paneles heredan el color del formulario.
+            // Labels, checkboxes, sliders and panels inherit the form's color.
             if (control.HasChildren)
                 ApplyToChildren(control.Controls, dark);
         }
@@ -98,11 +98,11 @@ internal static class ThemeHelper
             return;
 
         int value = dark ? 1 : 0;
-        // El atributo 20 existe desde Windows 10 20H1 y en Windows 11; el 19 es el de las compilaciones antiguas de Windows 10.
+        // Attribute 20 exists since Windows 10 20H1 and in Windows 11; 19 is the one in older Windows 10 builds.
         if (NativeMethods.DwmSetWindowAttribute(form.Handle, NativeMethods.DWMWA_USE_IMMERSIVE_DARK_MODE, ref value, sizeof(int)) != 0)
             NativeMethods.DwmSetWindowAttribute(form.Handle, NativeMethods.DWMWA_USE_IMMERSIVE_DARK_MODE_OLD, ref value, sizeof(int));
 
-        // Obliga a Windows a repintar la barra de título con el nuevo tema.
+        // Forces Windows to repaint the title bar with the new theme.
         NativeMethods.SetWindowPos(form.Handle, IntPtr.Zero, 0, 0, 0, 0,
             NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOZORDER
             | NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_FRAMECHANGED);

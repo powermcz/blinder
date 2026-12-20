@@ -1,6 +1,6 @@
 namespace Blinder;
 
-/// <summary>Un monitor gestionado: su capa oscura y su control de brillo físico.</summary>
+/// <summary>A managed monitor: its dark overlay and its physical brightness control.</summary>
 internal sealed class MonitorSlot
 {
     private int _lastOverlayAlpha;
@@ -18,7 +18,7 @@ internal sealed class MonitorSlot
     public OverlayForm Overlay { get; }
     public HardwareBrightness Hardware { get; }
 
-    /// <summary>Atenúa o restaura este monitor según los ajustes. Solo actúa si algo ha cambiado.</summary>
+    /// <summary>Dims or restores this monitor according to the settings. Only acts if something has changed.</summary>
     public void Apply(bool dim, BlinderSettings settings)
     {
         int alpha = dim && settings.UseOverlay
